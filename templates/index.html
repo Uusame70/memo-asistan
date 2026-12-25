@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memo | Kişisel Asistan</title>
+<style>
+:root{--bg:#090e1b;--panel:#111a2d;--panel2:#17233a;--line:rgba(148,163,184,.14);--text:#edf3ff;--muted:#91a1bb;--accent:#7c6cff;--accent2:#39c6d8;--green:#35d49a;--red:#ff647c}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0%,#1b2750 0%,transparent 42%),radial-gradient(ellipse at 95% 100%,#102d42 0%,transparent 35%),var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{width:min(1440px,100%);min-height:100vh;margin:auto;padding:24px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px}
+.sidebar,.main{background:rgba(17,26,45,.88);border:1px solid var(--line);border-radius:24px;box-shadow:0 24px 80px rgba(0,0,0,.25);backdrop-filter:blur(16px)}
+.sidebar{padding:24px 18px;display:flex;flex-direction:column;gap:24px}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 5px 20px;border-bottom:1px solid var(--line)}
+.brand-mark{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent2));font-size:22px;box-shadow:0 8px 25px #7c6cff55}
+.brand h1{font-size:19px;margin:0;letter-spacing:.2px}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.nav-label{color:#71819e;font-size:10px;letter-spacing:1.6px;font-weight:800;padding:0 10px}
+.nav-btn{width:100%;border:1px solid transparent;background:transparent;color:#c6d2e6;padding:12px 13px;border-radius:13px;text-align:left;display:flex;gap:11px;align-items:center;font-size:13px}
+.nav-btn:hover,.nav-btn.selected{background:#202d49;border-color:#ffffff12;color:#fff}
+.nav-icon{width:22px;text-align:center;font-size:16px}
+.sidebar-bottom{margin-top:auto;background:linear-gradient(145deg,#202b50,#142a3d);border:1px solid #ffffff12;border-radius:17px;padding:15px}
+.sidebar-bottom strong{font-size:12px}.sidebar-bottom p{font-size:11px;color:var(--muted);line-height:1.6;margin:7px 0 0}
+.main{min-height:calc(100vh - 48px);display:flex;flex-direction:column;overflow:hidden}
+.topbar{padding:22px 28px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:15px}
+.eyebrow{font-size:10px;letter-spacing:1.7px;color:var(--accent2);font-weight:800;text-transform:uppercase}
+.topbar h2{font-size:20px;margin:5px 0 0}
+.status{display:flex;align-items:center;gap:9px;padding:9px 13px;border:1px solid var(--line);border-radius:30px;background:#0d1729;color:var(--muted);font-size:11px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 12px #ff647c66}.dot.active{background:var(--green);box-shadow:0 0 12px #35d49a88}
+.content{flex:1;display:flex;flex-direction:column;padding:26px;min-height:0}
+.welcome{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 22px;border:1px solid #8b80ff2b;border-radius:19px;background:linear-gradient(110deg,#29265a88,#172f4388);margin-bottom:20px}
+.welcome h3{font-size:16px;margin:0 0 6px}.welcome p{font-size:12px;color:#aebbd1;margin:0;line-height:1.6}
+.orb{width:54px;height:54px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0%,#b5b0ff 9%,#786aff 35%,#273c8c 70%);box-shadow:0 0 35px #786aff88, inset 0 0 15px #ffffff66;position:relative}
+.orb:after{content:"";position:absolute;inset:-7px;border:1px solid #8d83ff55;border-radius:50%;animation:pulse 2.8s infinite}
+.chat{flex:1;min-height:250px;overflow:auto;display:flex;flex-direction:column;gap:13px;padding:4px 5px 20px}
+.empty{margin:auto;text-align:center;color:var(--muted);max-width:330px;padding:35px 10px}
+.empty-icon{font-size:34px;margin-bottom:13px}.empty h3{color:#e5ebf7;font-size:15px;margin:0 0 8px}.empty p{font-size:12px;line-height:1.7;margin:0}
+.message{max-width:min(76%,650px);padding:13px 16px;border-radius:16px;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;animation:rise .2s ease}
+.message.Sen{align-self:flex-end;background:linear-gradient(135deg,#6557df,#4d68c8);border-bottom-right-radius:5px;color:#fff}
+.message.Memo{align-self:flex-start;background:#202d45;border:1px solid #ffffff0d;border-bottom-left-radius:5px}
+.message.Sistem{align-self:center;color:#8fa0bb;background:#101a2c;border:1px solid var(--line);font-size:11px}
+.composer{border-top:1px solid var(--line);padding:18px 22px 22px;background:#0d1628aa}
+.mic-row{display:flex;align-items:center;justify-content:center;gap:14px}
+.mic-btn{width:66px;height:66px;border:0;border-radius:22px;background:linear-gradient(135deg,var(--accent),#4f8eea);color:white;font-size:25px;box-shadow:0 10px 30px #6557df55;transition:.2s}
+.mic-btn:hover{transform:translateY(-2px);filter:brightness(1.1)}.mic-btn:disabled{opacity:.55;cursor:wait;transform:none}
+.mic-caption{font-size:12px;color:#b6c3d9}.mic-caption strong{display:block;color:#f3f6ff;font-size:13px;margin-bottom:4px}
+.hint{text-align:center;color:#6f809d;font-size:10px;margin-top:13px}
+.modal{display:none;position:fixed;inset:0;background:#050914d9;z-index:10;align-items:center;justify-content:center;padding:18px}
+.modal.show{display:flex}.modal-card{width:min(560px,100%);max-height:85vh;overflow:auto;background:#121d32;border:1px solid var(--line);border-radius:22px;padding:23px;box-shadow:0 30px 90px #0009}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.modal-head h3{margin:0;font-size:17px}
+.close{border:0;background:#26334d;color:#dce6f7;width:34px;height:34px;border-radius:10px;font-size:18px}
+.fields{display:grid;grid-template-columns:1fr 1.4fr;gap:9px}.fields input{min-width:0;width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:#0b1425;color:#fff;outline:none}.fields input:focus{border-color:var(--accent)}
+.add-btn{width:100%;margin-top:10px;padding:12px;border:0;border-radius:11px;background:linear-gradient(100deg,#6758e8,#3e9dc5);color:white;font-weight:700}
+.site-list{display:flex;flex-direction:column;gap:8px;margin-top:17px}.site-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;background:#0c1628;border:1px solid var(--line);border-radius:11px;font-size:12px}.site-item span{overflow-wrap:anywhere;color:#cbd6e8}.delete-btn{border:0;background:#482638;color:#ff9bab;border-radius:8px;padding:7px 10px;font-size:11px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);padding:11px 16px;background:#263650;border:1px solid var(--line);border-radius:12px;color:white;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:20}.toast.show{opacity:1}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.17);opacity:.15}}
+@keyframes rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){.app{display:block;padding:10px}.sidebar{display:none}.main{min-height:calc(100vh - 20px);border-radius:18px}.topbar{padding:17px}.content{padding:15px}.welcome{padding:16px}.message{max-width:90%}.fields{grid-template-columns:1fr}.status{font-size:10px}.topbar h2{font-size:17px}}
+
+.mode-row{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.mode-btn{border:1px solid var(--line);background:#17233a;color:#dce6f7;padding:9px 13px;border-radius:11px;font-size:12px}
+.mode-btn.selected{background:#3b3478;border-color:#8175ff;color:#fff}
+.text-form{display:flex;gap:9px;max-width:850px;margin:0 auto}
+.text-form input{flex:1;min-width:0;padding:13px 15px;border:1px solid var(--line);border-radius:13px;background:#111a2d;color:#fff;outline:none}
+.text-form button{border:0;border-radius:13px;padding:0 18px;background:linear-gradient(135deg,var(--accent),#4f8eea);color:#fff;font-weight:700}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">✦</div><div><h1>Memo Asistan</h1><small>Kişisel masaüstü yardımcın</small></div></div>
+    <div>
+      <div class="nav-label">ÇALIŞMA ALANI</div>
+      <button class="nav-btn selected" type="button"><span class="nav-icon">◉</span> Sohbet</button>
+      <button class="nav-btn" type="button" onclick="ayarlariAc()"><span class="nav-icon">⚙</span> Ayarlar ve siteler</button>
+    </div>
+    <div>
+      <div class="nav-label">SİSTEM</div>
+      <div class="nav-btn"><span class="nav-icon">🎙</span> Sesli asistan</div>
+      <div class="nav-btn"><span class="nav-icon">⌘</span> Yerel komutlar</div>
+    </div>
+    <div class="sidebar-bottom"><strong>✧ Memo hazır</strong><p>“Hey Memo” diyerek sesli asistanı uyandırabilirsin. Yeni özellikler adım adım eklenecek.</p></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><div class="eyebrow">KİŞİSEL ASİSTAN</div><h2>Merhaba, ben Memo.</h2></div>
+      <div class="status"><span id="statusDot" class="dot"></span><span id="statusText">Bağlanıyor...</span></div>
+    </header>
+    <section class="content">
+      <div class="welcome"><div><h3>Bugün sana nasıl yardımcı olabilirim?</h3><p>Konuşarak komut verebilir, web sitelerini açabilir ve bilgisayarındaki işlemleri yönetebilirsin.</p></div><div class="orb"></div></div>
+      <div class="chat" id="chatBox">
+        <div class="empty" id="emptyState"><div class="empty-icon">✧</div><h3>Sohbetin burada görünecek</h3><p>“Hey Memo” de ve konuşmaya başla. Söylediklerin ve Memo'nun yanıtları burada listelenecek.</p></div>
+      </div>
+    </section>
+    <footer class="composer">
+      <div class="mode-row">
+        <button class="mode-btn selected" id="modeSesli" type="button" onclick="sesModu(true)">🎙 Sesli cevap</button>
+        <button class="mode-btn" id="modeSessiz" type="button" onclick="sesModu(false)">🔇 Sessiz cevap</button>
+      </div>
+      <form class="text-form" id="messageForm">
+        <input id="messageInput" type="text" maxlength="2000" autocomplete="off" placeholder="Memo'ya mesaj yaz..." aria-label="Mesajın">
+        <button type="submit" id="sendButton">Gönder</button>
+      </form>
+      <div class="mic-row" style="margin-top:14px"><button class="mic-btn" id="btnUyandir" type="button" onclick="uyandir()" aria-label="Memo'yu uyandır">🎙</button><div class="mic-caption"><strong id="micTitle">Memo'yu uyandır</strong><span id="micSub">Sesli konuşmayı başlatmak için dokun</span></div></div>
+      <div class="hint">Yazılı mesajlar her zaman ekranda cevaplanır. Sessiz mod sesli yanıtı kapatır.</div>
+    </footer>
+  </main>
+</div>
+
+<div class="modal" id="ayarlarModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <div class="modal-head"><h3 id="modalTitle">⚙ Ayarlar · Özel siteler</h3><button class="close" onclick="ayarlariKapat()" aria-label="Kapat">×</button></div>
+    <div class="fields"><input id="yeniIsim" type="text" placeholder="Site adı (örn. netflix)"><input id="yeniUrl" type="url" placeholder="https://ornek.com"></div>
+    <button class="add-btn" onclick="siteEkle()">+ Site ekle</button>
+    <div class="site-list" id="siteListesi"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const chatBox=document.getElementById('chatBox');
+const statusDot=document.getElementById('statusDot');
+const statusText=document.getElementById('statusText');
+const btnUyandir=document.getElementById('btnUyandir');
+const modal=document.getElementById('ayarlarModal');
+let sonMesajSayisi=-1;
+let toastTimer;
+
+function bildirim(mesaj){
+  const el=document.getElementById('toast');el.textContent=mesaj;el.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2600);
+}
+async function uyandir(){
+  btnUyandir.disabled=true;
+  try{
+    const res=await fetch('/api/uyandir');
+    if(!res.ok) throw new Error('Sunucu yanıt vermedi');
+    const data=await res.json();
+    if(data.success) bildirim('Memo uyandırıldı.');
+    else bildirim(data.mesaj||'Memo uyandırılamadı.');
+  }catch(e){bildirim('Memo sunucusuna bağlanılamadı.');}
+  finally{setTimeout(()=>{btnUyandir.disabled=false;},900);}
+}
+async function guncelle(){
+  try{
+    const res=await fetch('/api/durum',{cache:'no-store'});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const data=await res.json();
+    statusText.textContent=data.durum||'Hazır';
+    statusDot.classList.toggle('active',!!data.aktif);
+    document.getElementById('micTitle').textContent=data.aktif?'Memo seni dinliyor':'Memo uyku modunda';
+    document.getElementById('micSub').textContent=data.aktif?'Konuşabilirsin, seni dinliyorum.':'“Hey Memo” diyebilir veya düğmeye dokunabilirsin.';
+    if(Array.isArray(data.sohbet)&&data.sohbet.length!==sonMesajSayisi){
+      chatBox.replaceChildren();
+      if(data.sohbet.length===0){
+        const empty=document.createElement('div');empty.className='empty';empty.innerHTML='<div class="empty-icon">✧</div><h3>Sohbetin burada görünecek</h3><p>“Hey Memo” de ve konuşmaya başla. Söylediklerin ve Memo\'nun yanıtları burada listelenecek.</p>';chatBox.appendChild(empty);
+      }else{
+        data.sohbet.forEach(msg=>{
+          const div=document.createElement('div');
+          const role=['Sen','Memo','Sistem'].includes(msg.rol)?msg.rol:'Sistem';
+          div.className='message '+role;div.textContent=msg.mesaj??'';chatBox.appendChild(div);
+        });
+      }
+      sonMesajSayisi=data.sohbet.length;chatBox.scrollTop=chatBox.scrollHeight;
+    }
+  }catch(e){statusText.textContent='Bağlantı bekleniyor';statusDot.classList.remove('active');}
+}
+function ayarlariAc(){modal.classList.add('show');siteleriYukle();}
+function ayarlariKapat(){modal.classList.remove('show');}
+async function siteleriYukle(){
+  const liste=document.getElementById('siteListesi');liste.textContent='Yükleniyor...';
+  try{
+    const res=await fetch('/api/siteler');if(!res.ok)throw new Error();
+    const data=await res.json();liste.replaceChildren();
+    const entries=Object.entries(data);
+    if(!entries.length){liste.textContent='Henüz kayıtlı site yok.';return;}
+    for(const [isim,url] of entries){
+      const row=document.createElement('div');row.className='site-item';
+      const label=document.createElement('span');label.textContent=isim+' → '+url;
+      const del=document.createElement('button');del.className='delete-btn';del.textContent='Sil';del.onclick=()=>siteSil(isim);
+      row.append(label,del);liste.appendChild(row);
+    }
+  }catch(e){liste.textContent='Siteler yüklenemedi.';}
+}
+async function siteEkle(){
+  const isim=document.getElementById('yeniIsim').value.trim();
+  const url=document.getElementById('yeniUrl').value.trim();
+  if(!isim||!url){bildirim('Site adı ve adresi gerekli.');return;}
+  try{
+    const res=await fetch('/api/siteler',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({isim,url})});
+    const data=await res.json();
+    if(data.success){document.getElementById('yeniIsim').value='';document.getElementById('yeniUrl').value='';await siteleriYukle();bildirim('Site kaydedildi.');}
+    else bildirim(data.mesaj||'Site eklenemedi.');
+  }catch(e){bildirim('Site eklenirken bağlantı hatası oluştu.');}
+}
+async function siteSil(isim){
+  try{const res=await fetch('/api/siteler/'+encodeURIComponent(isim),{method:'DELETE'});const data=await res.json();if(data.success){await siteleriYukle();bildirim('Site silindi.');}else bildirim(data.mesaj||'Site silinemedi.');}
+  catch(e){bildirim('Site silinirken hata oluştu.');}
+}
+
+let sesliMod = true;
+async function sesModu(acik){
+  try{
+    const res=await fetch('/api/ses',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acik})});
+    if(!res.ok) throw new Error();
+    sesliMod=acik;
+    document.getElementById('modeSesli').classList.toggle('selected',acik);
+    document.getElementById('modeSessiz').classList.toggle('selected',!acik);
+    bildirim(acik?'Sesli cevap açık.':'Sessiz mod açık.');
+  }catch(e){bildirim('Ses ayarı değiştirilemedi.');}
+}
+document.getElementById('messageForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const input=document.getElementById('messageInput');
+  const mesaj=input.value.trim();
+  if(!mesaj) return;
+  const send=document.getElementById('sendButton');
+  send.disabled=true;
+  try{
+    const res=await fetch('/api/mesaj',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mesaj})});
+    const data=await res.json();
+    if(!res.ok || !data.success) throw new Error(data.mesaj||'Mesaj gönderilemedi');
+    input.value='';
+    await guncelle();
+  }catch(err){bildirim(err.message||'Mesaj gönderilirken hata oluştu.');}
+  finally{send.disabled=false;input.focus();}
+});
+async function sesAyariniYukle(){
+  try{
+    const res=await fetch('/api/ses');const data=await res.json();
+    sesliMod=!!data.sesli;
+    document.getElementById('modeSesli').classList.toggle('selected',sesliMod);
+    document.getElementById('modeSessiz').classList.toggle('selected',!sesliMod);
+  }catch(e){}
+}
+
+modal.addEventListener('click',e=>{if(e.target===modal)ayarlariKapat();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')ayarlariKapat();});
+sesAyariniYukle();guncelle();setInterval(guncelle,1000);
+</script>
+</body>
+</html>
