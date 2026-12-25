@@ -1,0 +1,8 @@
+Flask>=3.0,<4.0
+SpeechRecognition>=3.10
+edge-tts>=6.1
+playsound==1.2.2
+pygame>=2.5
+PyAutoGUI>=0.9.54
+wikipedia>=1.4
+PyAudio>=0.2.14

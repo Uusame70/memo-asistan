@@ -29,6 +29,7 @@ import ctypes
 from pathlib import Path
 from urllib.parse import quote
 from werkzeug.serving import make_server
+from web_analyzer import start_audit, get_job
 
 # Proje klasorunden calis; siteler.json ve templates yolu sasmasin.
 BASE_DIR = Path(__file__).resolve().parent
@@ -271,6 +272,16 @@ def _komut_bul_temel(soru):
         if isim in tercihler:
             return f"Evet, {isim.capitalize()} ismini {'begendim' if tercihler[isim] else 'beğenmedim'}."
         return f"{isim.capitalize()} ismi hakkinda henuz bir fikrimi kaydetmedin. ' {isim} ismini begendim' veya ' {isim} ismini sevmedim' diyebilirsin."
+
+    # Web analiz komutlari: kayitli varsayilan siteyi veya komutta verilen adresi analiz paneline tasir.
+    if any(x in komut for x in ("siteyi analiz et", "web analiz", "site analizi", "analiz et")):
+        adres = re.search(r"(?:https?://)?(?:www\.)?[a-z0-9.-]+\.[a-z]{2,}(?:/[^\s]*)?", soru, re.I)
+        hedef = adres.group(0) if adres else siteleri_yukle().get("site", "")
+        panel = "http://127.0.0.1:5000/analiz"
+        if hedef:
+            panel += "?url=" + quote(hedef, safe="")
+        webbrowser.open(panel)
+        return "Web Analiz panelini aciyorum kanka. Site adresini kontrol edip tam analizi baslatabilirsin."
 
     # Kayitli siteler
     for site_adi, site_url in siteleri_yukle().items():
@@ -541,6 +552,29 @@ def asistan_dongusu():
 @app.route("/")
 def index():
     return render_template("index.html")
+
+@app.route("/analiz")
+def web_analiz_paneli():
+    return render_template("analiz.html")
+
+@app.route("/api/analiz", methods=["POST"])
+def web_analiz_baslat():
+    data = request.get_json(silent=True) or {}
+    adres = (data.get("url") or "").strip()
+    if not adres:
+        return jsonify({"success": False, "error": "Site adresi gerekli."}), 400
+    try:
+        job_id = start_audit(adres)
+        return jsonify({"success": True, "id": job_id, "status": "running"}), 202
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 400
+
+@app.route("/api/analiz/<job_id>", methods=["GET"])
+def web_analiz_durum(job_id):
+    job = get_job(job_id)
+    if not job:
+        return jsonify({"success": False, "error": "Analiz kaydi bulunamadi."}), 404
+    return jsonify(job)
 
 @app.route("/api/durum")
 def get_durum():
