@@ -24,6 +24,7 @@ BASE_DIR = Path(__file__).resolve().parent
 REPORT_DIR = BASE_DIR / "raporlar"
 MAX_PAGES = 12
 MAX_LINK_CHECKS = 40
+MAX_IMAGE_CHECKS = 20
 MAX_BYTES = 2_000_000
 TIMEOUT = 12
 JOBS = {}
@@ -199,12 +200,15 @@ def run_audit(raw_url: str, job_id: str):
             source = body.decode(encoding, errors="replace")
             parser = PageParser()
             parser.feed(source)
+            mixed_content = len(re.findall(r"""(?:src|href)\\s*=\\s*["']http://""", source, re.I)) if final_url.startswith("https://") else 0
             page = {
                 "url": final_url, "status": status, "title": parser.title.strip(),
                 "description": parser.meta.get("description", "").strip(),
                 "h1": [x.strip() for x in parser.h1 if x.strip()],
                 "images": len(parser.images), "missing_alt": sum(1 for x in parser.images if x.get("alt") is None or not x.get("alt", "").strip()),
                 "canonical": parser.canonical, "text_chars": parser.text_chars,
+                "viewport": parser.meta.get("viewport", "").strip(),
+                "mixed_content": mixed_content,
                 "bytes": len(body), "response_ms": elapsed,
             }
             pages.append(page)
@@ -235,18 +239,40 @@ def run_audit(raw_url: str, job_id: str):
                 _issue(issues, "medium", "Görsellerde alt metni eksik", f"{final_url} — {page['missing_alt']} görsel", "seo")
             if not page["canonical"]:
                 _issue(issues, "low", "Canonical etiketi bulunamadı", final_url, "seo")
+            if not page["viewport"]:
+                _issue(issues, "medium", "Mobil viewport etiketi eksik", final_url, "seo")
+            if mixed_content:
+                _issue(issues, "high", "HTTPS sayfasında HTTP kaynak bulundu", f"{final_url} — {mixed_content} olası karma içerik kaynağı.", "security")
             if len(body) >= MAX_BYTES:
                 _issue(issues, "low", "HTML boyutu analiz sınırına ulaştı", final_url, "performance")
 
         # Site-wide technical endpoints
         robots_url = urljoin(start_url, "/robots.txt")
         sitemap_url = urljoin(start_url, "/sitemap.xml")
-        robots_status = _fetch(robots_url, "GET", 100_000)[0]
-        sitemap_status = _fetch(sitemap_url, "GET", 100_000)[0]
+        try:
+            robots_status = _fetch(robots_url, "GET", 100_000)[0]
+        except Exception:
+            robots_status = 0
+        try:
+            sitemap_status = _fetch(sitemap_url, "GET", 100_000)[0]
+        except Exception:
+            sitemap_status = 0
         if robots_status >= 400:
             _issue(issues, "low", "robots.txt bulunamadı", robots_url, "seo")
-        if sitemap_status >= 400:
-            _issue(issues, "low", "sitemap.xml bulunamadı", sitemap_url, "seo")
+        if sitemap_status >= 400 or sitemap_status == 0:
+            _issue(issues, "low", "sitemap.xml bulunamadı veya okunamadı", sitemap_url, "seo")
+
+        # Inspect a bounded sample of images for transfer size and modern formats.
+        image_checks = []
+        for image_url in list(image_urls)[:MAX_IMAGE_CHECKS]:
+            try:
+                status, final, headers, _, ms = _fetch(image_url, "HEAD", 1024)
+                length = int(headers.get("content-length", "0") or 0)
+                image_checks.append({"url": image_url, "status": status, "bytes": length, "content_type": headers.get("content-type", ""), "ms": ms})
+                if length > 300_000:
+                    _issue(issues, "medium", "Büyük görsel dosyası", f"{image_url} — yaklaşık {length // 1024} KB.", "performance")
+            except Exception as exc:
+                image_checks.append({"url": image_url, "status": None, "bytes": 0, "error": str(exc)[:120]})
 
         checked = []
         unique_links = list(dict.fromkeys(all_links))
@@ -300,8 +326,9 @@ def run_audit(raw_url: str, job_id: str):
             "score": score, "pages_scanned": len(pages), "pages_limit": MAX_PAGES,
             "average_response_ms": avg_ms, "html_bytes": total_html,
             "links_checked": len(checked), "broken_links": len(broken),
-            "images_found": len(image_urls), "robots_status": robots_status,
-            "sitemap_status": sitemap_status, "security_headers_missing": missing_security,
+            "images_found": len(image_urls), "image_checks": image_checks,
+            "robots_status": robots_status, "sitemap_status": sitemap_status,
+            "security_headers_missing": missing_security,
             "categories": categories, "pages": pages, "issues": issues,
             "note": "Bu otomatik teknik tarama bir ön kontroldür; Google sıralaması, gerçek kullanıcı deneyimi veya tam güvenlik denetimi garantisi değildir."
         }
