@@ -23,12 +23,12 @@ The old `web_analyzer.py` uses sockets, threads, and local filesystem reports. I
 3. From this folder, install Node.js and `uv`, then run:
    ```bash
    uv sync
-   uv run pywrangler d1 migrations apply memo-cloud-db --local
+   npx wrangler d1 migrations apply memo-cloud-db --local
    uv run pywrangler dev
    ```
 4. Apply the migration to the remote database before deployment:
    ```bash
-   uv run pywrangler d1 migrations apply memo-cloud-db --remote
+   npx wrangler d1 migrations apply memo-cloud-db --remote
    uv run pywrangler deploy
    ```
 5. Protect the production hostname with Cloudflare Access before using it with personal chat data. Do not expose the assistant publicly without authentication.
