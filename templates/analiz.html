@@ -25,4 +25,5 @@ $("pages").innerHTML=d.pages.map(p=>'<tr><td><a target="_blank" rel="noopener" h
 function save(name,type,body){const a=document.createElement("a"),u=URL.createObjectURL(new Blob([body],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
 $("jsonBtn").onclick=()=>{if(result)save("memo-web-analiz-"+result.id+".json","application/json;charset=utf-8",JSON.stringify(result,null,2))};
 $("htmlBtn").onclick=()=>{if(!result)return;const d=result,lis=d.issues.map(x=>"<li><b>["+esc(x.severity)+"] "+esc(x.title)+"</b><br>"+esc(x.detail)+"</li>").join("");const doc='<!doctype html><html lang="tr"><meta charset="utf-8"><title>Memo Web Analiz</title><body style="font:15px Arial;max-width:900px;margin:40px auto;line-height:1.6"><h1>Memo Web Analiz Raporu</h1><p>'+esc(d.url)+'</p><h2>Sağlık puanı: '+d.score+'/100</h2><p>'+esc(d.note)+'</p><h2>Bulgular</h2><ul>'+lis+'</ul></body></html>';save("memo-web-analiz-"+d.id+".html","text/html;charset=utf-8",doc)};
+const preset=new URLSearchParams(location.search).get("url");if(preset)$("siteUrl").value=preset;
 </script></body></html>
