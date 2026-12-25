@@ -275,7 +275,7 @@ def _komut_bul_temel(soru):
 
     # Web analiz komutlari: kayitli varsayilan siteyi veya komutta verilen adresi analiz paneline tasir.
     if any(x in komut for x in ("siteyi analiz et", "web analiz", "site analizi", "analiz et")):
-        adres = re.search(r"(?:https?://)?(?:www\\.)?[a-z0-9.-]+\\.[a-z]{2,}(?:/[^\\s]*)?", soru, re.I)
+        adres = re.search(r"(?:https?://)?(?:www\.)?[a-z0-9.-]+\.[a-z]{2,}(?:/[^\s]*)?", soru, re.I)
         hedef = adres.group(0) if adres else siteleri_yukle().get("site", "")
         panel = "http://127.0.0.1:5000/analiz"
         if hedef:
