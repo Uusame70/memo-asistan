@@ -13,7 +13,7 @@
     {
       "binding": "DB",
       "database_name": "memo-cloud-db",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "database_id": "157faac9-1a90-43e6-9be7-86c10be7b55a",
       "migrations_dir": "migrations"
     }
   ]
