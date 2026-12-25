@@ -200,7 +200,7 @@ def run_audit(raw_url: str, job_id: str):
             source = body.decode(encoding, errors="replace")
             parser = PageParser()
             parser.feed(source)
-            mixed_content = len(re.findall(r"""(?:src|href)\\s*=\\s*["']http://""", source, re.I)) if final_url.startswith("https://") else 0
+            mixed_content = len(re.findall(r"""(?:src|href)\s*=\s*["']http://""", source, re.I)) if final_url.startswith("https://") else 0
             page = {
                 "url": final_url, "status": status, "title": parser.title.strip(),
                 "description": parser.meta.get("description", "").strip(),
@@ -257,7 +257,7 @@ def run_audit(raw_url: str, job_id: str):
             sitemap_status = _fetch(sitemap_url, "GET", 100_000)[0]
         except Exception:
             sitemap_status = 0
-        if robots_status >= 400:
+        if robots_status >= 400 or robots_status == 0:
             _issue(issues, "low", "robots.txt bulunamadı", robots_url, "seo")
         if sitemap_status >= 400 or sitemap_status == 0:
             _issue(issues, "low", "sitemap.xml bulunamadı veya okunamadı", sitemap_url, "seo")
